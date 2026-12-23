@@ -190,13 +190,29 @@
 
 .pano-topfoot { position: relative; width: 100%; }
 
-/* the bottom appbar is one slab: the bar's own content plus, when raised,
-   a row above it that the same slab grows to hold */
+/* the bottom appbar is one slab: it rises and falls as a whole and grows upward
+   to hold the return-to-top row when the title area is scrolled away */
 .pano-bottom {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 45;
   background: var(--ui-reserved);
   overflow: clip;
-  transition: grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(100%);
+  /* slides in on mount and out when .leaving is applied before unmount */
+  animation: pano-bottom-in var(--ui-dur-slide) var(--ui-ease-expand) both;
+}
+.pano-bottom.leaving {
+  animation-name: pano-bottom-out;
+}
+@keyframes pano-bottom-in {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes pano-bottom-out {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pano-bottom { animation: none; transform: none; }
 }
 .pano-bottom-slot { position: relative; z-index: 1; }
 
