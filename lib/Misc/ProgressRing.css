@@ -1,0 +1,58 @@
+/* the orbit progress ring, translated verbatim from the codepen reference
+   padding-top offsets the absolutely positioned wrappers via their static
+   position, which is what sets the dot spacing; no glow because the original's
+   percentage box-shadow is invalid css and never renders */
+.progress-ring {
+  position: relative;
+  padding-top: calc(var(--ring-size, 2.5rem) / 5);
+  width: var(--ring-size, 2.5rem);
+  height: var(--ring-size, 2.5rem);
+  margin: auto;
+  color: var(--ui-text, #fff);
+  --ring-t: 2200ms;
+  --ring-d: calc(var(--ring-size, 2.5rem) - 2px);
+  --ring-dot: calc(var(--ring-size, 2.5rem) / 8);
+}
+
+.progress-ring__wrap {
+  position: absolute;
+  width: var(--ring-d);
+  height: var(--ring-d);
+}
+.progress-ring__wrap:nth-child(2) { transform: rotate(-14deg); }
+.progress-ring__wrap:nth-child(3) { transform: rotate(-28deg); }
+.progress-ring__wrap:nth-child(4) { transform: rotate(-42deg); }
+.progress-ring__wrap:nth-child(5) { transform: rotate(-56deg); }
+
+.progress-ring__circle {
+  width: var(--ring-d);
+  height: var(--ring-d);
+  opacity: 0;
+  transform: rotate(225deg);
+  animation: ring-orbit var(--ring-t) infinite;
+}
+.progress-ring__wrap:nth-child(2) .progress-ring__circle { animation-delay: calc(var(--ring-t) / 30 * 1); }
+.progress-ring__wrap:nth-child(3) .progress-ring__circle { animation-delay: calc(var(--ring-t) / 30 * 2); }
+.progress-ring__wrap:nth-child(4) .progress-ring__circle { animation-delay: calc(var(--ring-t) / 30 * 3); }
+.progress-ring__wrap:nth-child(5) .progress-ring__circle { animation-delay: calc(var(--ring-t) / 30 * 4); }
+
+.progress-ring__circle::after {
+  content: '';
+  position: absolute;
+  width: var(--ring-dot);
+  height: var(--ring-dot);
+  border-radius: var(--ring-dot);
+  background: currentColor;
+}
+
+@keyframes ring-orbit {
+  0%   { transform: rotate(225deg); opacity: 1; animation-timing-function: ease-out; }
+  7%   { transform: rotate(345deg); animation-timing-function: linear; }
+  35%  { transform: rotate(495deg); animation-timing-function: ease-in-out; }
+  42%  { transform: rotate(690deg); animation-timing-function: linear; }
+  70%  { transform: rotate(835deg); opacity: 1; animation-timing-function: linear; }
+  76%  { opacity: 1; }
+  77%  { transform: rotate(955deg); animation-timing-function: ease-in; }
+  78%  { transform: rotate(955deg); opacity: 0; }
+  100% { transform: rotate(955deg); opacity: 0; }
+}

@@ -9,6 +9,13 @@
 
 .fv-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
+/* the loading curtain inside the stage: plain black until the media is ready */
+.stage-loader {
+  position: absolute; inset: 0; z-index: 15;
+  display: grid; place-items: center;
+  background: #000;
+}
+
 /* header slides down from the top edge paired with the bar */
 .fv-head {
   position: absolute; left: 0; right: 0; top: 0; z-index: 20;

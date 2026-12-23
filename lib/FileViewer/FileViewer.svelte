@@ -3,16 +3,20 @@
   // header and app bar raise together and freeze while the volume popover lives
   // narrower screens are always fullscreen so the fullscreen verb hides there
   // the heavy stages (milkdown, wavesurfer, pdfjs, prism) lazy load on first use
-  // so the home page never parses the viewer stack at boot
+  // a black loading curtain with the progress ring covers the stage until the
+  // active media signals it is ready
   import { attachPortal } from '#lib/Layouts/portal.js';
   import { modal } from '#lib/Dialogs/modalState.svelte.js';
   import Button from '#lib/Inputs/Button.svelte';
   import Slider from '#lib/Inputs/Slider.svelte';
   import Dialogs from '#lib/Dialogs/Dialogs.svelte';
+  import ProgressRing from '#lib/Misc/ProgressRing.svelte';
+  import { viewerReady } from '#lib/Styles/blare.js';
   import { raisebar } from './raisebar.svelte.js';
   import { viewerBar } from './viewerOptions.svelte.js';
   import { requestDownload } from './downloadGuard.svelte.js';
   import { untrack } from 'svelte';
+  import { fade } from 'svelte/transition';
   import './FileViewer.css';
 
   let {
@@ -60,7 +64,6 @@
   });
 
   // warm the remaining stages once the page is idle so the first open is instant
-  // without ever blocking boot
   if (typeof requestIdleCallback === 'function') {
     requestIdleCallback(() => {
       if (!TextComp) loadText();
@@ -68,6 +71,43 @@
       if (!DocsComp) loadDocs();
     }, { timeout: 5000 });
   }
+
+  // ---- the stage loading curtain ----
+  let stageLoading = $state(true);
+  let loadTimer;
+
+  const markReady = () => { stageLoading = false; };
+
+  // reset whenever the shown file changes
+  $effect(() => {
+    void url; void K; void name;
+    stageLoading = true;
+  });
+
+  // hard safety net: never leave the ring up forever
+  $effect(() => {
+    clearTimeout(loadTimer);
+    if (!stageLoading) return;
+    loadTimer = setTimeout(() => (stageLoading = false), 8000);
+    return () => clearTimeout(loadTimer);
+  });
+
+  // text and static stages are ready as soon as their surface is available
+  $effect(() => {
+    if (K === 'text' && TextComp) stageLoading = false;
+    if (isStatic) stageLoading = false;
+  });
+
+  // audio and pdf resolve through the viewerReady signal plus their lazy chunks
+  $effect(() => {
+    if (K !== 'audio' && K !== 'pdf') return;
+    const comp = K === 'audio' ? AudioComp : DocsComp;
+    if (!comp) return;
+    let dead = false;
+    const u = url;
+    viewerReady(u).then(() => { if (!dead) stageLoading = false; });
+    return () => { dead = true; };
+  });
 
   let full = $state(false);
 
@@ -317,13 +357,15 @@
       onpointerdown={imgDown} onpointermove={imgMove} onpointerup={imgUp}
       onpointercancel={imgUp} ondblclick={imgReset}>
       <img class="img-canvas" src={url} alt={name} draggable="false"
+        onload={markReady} onerror={markReady}
         style:transform={`translate(${tx}px, ${ty}px) scale(${scale})`} />
     </div>
   {:else if K === 'video'}
-    <video class="stage stage-video" src={url} bind:this={el} playsinline
+    <video class="stage stage-video" src={url} bind:this={el} playsinline preload="auto"
       onplay={() => (playing = true)} onpause={() => (playing = false)}
       ontimeupdate={() => (cur = el?.currentTime || 0)}
       onloadedmetadata={() => (dur = el?.duration || 0)}
+      onloadeddata={markReady} oncanplay={markReady} onerror={markReady}
       onclick={toggle}>
       <track kind="captions" />
     </video>
@@ -334,7 +376,8 @@
       <video class="media-ghost" src={url} bind:this={el}
         onplay={() => (playing = true)} onpause={() => (playing = false)}
         ontimeupdate={() => (cur = el?.currentTime || 0)}
-        onloadedmetadata={() => (dur = el?.duration || 0)}>
+        onloadedmetadata={() => (dur = el?.duration || 0)}
+        onerror={markReady}>
         <track kind="captions" />
       </video>
     </div>
@@ -380,6 +423,12 @@
     onpointerdown={onDown} onpointerenter={onEnter} onpointerleave={onLeave}>
     <div class="fv-body">
       {@render stage()}
+
+      {#if stageLoading}
+        <div class="stage-loader" aria-hidden="true" transition:fade={{ duration: 200 }}>
+          <ProgressRing />
+        </div>
+      {/if}
 
       <!-- header rises with the app bar off the reserved color -->
       <header class="fv-head{rb.raised ? ' raised' : ''}">

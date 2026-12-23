@@ -1,0 +1,9 @@
+/* full page black curtain with the ring centered */
+.curtain {
+  position: fixed; inset: 0; z-index: 3000;
+  display: grid; place-items: center;
+  background: #000;
+  opacity: 1;
+  transition: opacity var(--ui-dur-slide, 300ms) var(--ui-ease-expand, ease);
+}
+.curtain.leaving { opacity: 0; }

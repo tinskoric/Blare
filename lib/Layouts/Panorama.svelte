@@ -110,8 +110,9 @@
   const activeI = $derived(Math.round(fpos));
   const activeItem = $derived(segments[activeI] ?? null);
 
-  // mount the resting pane, and the neighbor being dragged toward once motion starts
-  const mounted = (i) => i === activeI || (frac > 0 && (i === floorI || i === floorI + 1));
+  // mount the resting pane and its neighbors so the peek sliver always has content;
+  // frac still pulls in the pane being dragged toward during the gesture
+  const mounted = (i) => Math.abs(i - activeI) <= 1;
 
   const actOf = (i) => Math.max(0, 1 - Math.abs(fpos - i));
 
