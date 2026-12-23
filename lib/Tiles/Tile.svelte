@@ -1,10 +1,12 @@
 <script>
   // the tile
-  // folders wear the blare bg plus glyph pool; files wear thumb art, a waveform, or glyph faces
-  // a manual thumb always wins and skips extraction
+  // folders wear the blare bg plus glyph pool files wear thumb art waveform or glyph faces
+  // a manual thumb prop always wins for video/image faces and skips extraction
   // otherwise audio pulls embedded cover art and video pulls cover art -> frame -> sibling poster
   // a file tile without a url falls back to /assets/<title> so media tiles need no wiring
-  // nothing fires on pointer down: the tap or swipe verdict lands at release
+  // signage shows a message over reserved ground with optional custom bg and icon
+  // nothing fires on pointer down the tap or swipe verdict lands at release
+  // touch never tilts or captures the pointer: the browser keeps the swipe and taps commit on release
   import { blareFilter, accentTint, getWaveface, audioArt, videoArt, videoThumb, videoPoster } from '#lib/Styles/blare.js';
   import { themeState } from '#lib/Styles/theme.svelte.js';
   import './Tile.css';
@@ -22,7 +24,6 @@
 
   let btnEl = $state(null);
   let pressing = $state(false);
-  let pressed = false;
   let variantRaw = $state(null);
   let bgFilter = $state('');
   let fxFilter = $state('');
@@ -31,6 +32,7 @@
   let bgUrl = $state('');
   let autoArt = $state('');
   let artChecked = $state(false);
+  let pressed = false;
 
   $effect(() => { bgUrl = blares.length ? blares[Math.floor(Math.random() * blares.length)] : ''; });
 
@@ -46,14 +48,12 @@
   // any declared manual art suppresses automatic extraction
   const manualFace = $derived(!!(thumb || art || preview));
 
-  // audio pulls embedded cover art; video pulls cover art, then a frame, then a sibling poster
+  // pull embedded art for audio and video when no manual art was given
+  // video: embedded cover -> captured frame -> sibling poster image
   $effect(() => {
     const u = srcUrl;
-    if (!isFile || !u || manualFace || (format !== 'audio' && format !== 'video')) {
-      autoArt = '';
-      artChecked = true;
-      return;
-    }
+    if (!isFile || !u || manualFace) { autoArt = ''; artChecked = true; return; }
+    if (format !== 'audio' && format !== 'video') { autoArt = ''; artChecked = true; return; }
 
     let dead = false;
     artChecked = false;
@@ -78,10 +78,10 @@
     return () => { dead = true; };
   });
 
-  // audio art: declared art wins, then preview, then a manual thumb, then embedded cover
+  // audio art: declared art wins then preview then a manual thumb then embedded cover
   const audioFace = $derived(isFile && format === 'audio' ? (art || preview || thumb || autoArt) : '');
   const hasArt = $derived(!!audioFace);
-  // image/video face: manual thumb wins, then preview, then automatic
+  // image/video face: manual thumb wins then preview then automatic
   const visualFace = $derived(
     isFile && (format === 'image' || format === 'video') ? (thumb || preview || autoArt) : ''
   );
@@ -108,7 +108,7 @@
   const ext = $derived(showExt && title.includes('.') ? title.split('.').pop().toUpperCase() : '');
   const tileLabel = $derived(isFolder ? title : ext);
 
-  // the waveface, a cached themed svg resolved per url and theme
+  // ---- the waveface the cached themed svg resolved per url and theme ----
   let waveface = $state('');
 
   $effect(() => {
@@ -119,7 +119,7 @@
     return () => { dead = true; };
   });
 
-  // press effects shared by mouse down, touch hold and touch tap commit
+  // ---- press effects shared by mouse down touch hold and touch tap commit ----
   function pressOn() {
     if (useIcon) {
       pressing = true;
@@ -141,9 +141,11 @@
   function tileDown(e) {
     if (selected) return;
     pressPt = { x: e.clientX, y: e.clientY };
+    // touch keeps the browser's gesture: no tilt, no capture, no press flash yet
+    if (e.pointerType === 'touch') return;
     applyTilt(e);
     if (btnEl) { try { btnEl.setPointerCapture(e.pointerId); } catch {} }
-    if (e.pointerType !== 'touch') pressOn();
+    pressOn();
   }
 
   function tiltMove(e) {
@@ -186,14 +188,14 @@
     btnEl.style.setProperty('--gy', ny.toFixed(3));
     btnEl.style.setProperty('--gs', (1 + 0.14 * d).toFixed(3));
   }
-
   function tiltReset() {
     pressed = false;
-    if (!btnEl) return;
-    btnEl.style.transform = '';
-    btnEl.style.setProperty('--gx', '0');
-    btnEl.style.setProperty('--gy', '0');
-    btnEl.style.setProperty('--gs', '1');
+    if (btnEl) {
+      btnEl.style.transform = '';
+      btnEl.style.setProperty('--gx', '0');
+      btnEl.style.setProperty('--gy', '0');
+      btnEl.style.setProperty('--gs', '1');
+    }
   }
 </script>
 
@@ -213,21 +215,21 @@
 >
   {#if useIcon}
     {#if usesBlareBg}
-      <img class="tile-bg" src={bgUrl} alt="" aria-hidden="true" draggable="false" style:filter={bgFilter} />
+      <img class="tile-bg" src={bgUrl} alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" style:filter={bgFilter} />
       <span class="tile-tint" aria-hidden="true"></span>
     {/if}
     <span class="tile-icon tile-fx ui-mask" style:--mask-src={maskUri} aria-hidden="true"></span>
   {:else if isWave}
     {#if usesBlareBg}
-      <img class="tile-bg" src={bgUrl} alt="" aria-hidden="true" draggable="false" style:filter={bgFilter} />
+      <img class="tile-bg" src={bgUrl} alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" style:filter={bgFilter} />
       <span class="tile-tint" aria-hidden="true"></span>
     {/if}
     {#if waveface}
-      <img class="tile-waveface tile-fx" src={waveface} alt="" aria-hidden="true" draggable="false" style:filter={fxFilter} />
+      <img class="tile-waveface tile-fx" src={waveface} alt="" aria-hidden="true" draggable="false" decoding="async" style:filter={fxFilter} />
     {/if}
   {:else if isSign}
     {#if signBg}
-      <img class="tile-bg" src={signBg} alt="" aria-hidden="true" draggable="false" />
+      <img class="tile-bg" src={signBg} alt="" aria-hidden="true" draggable="false" decoding="async" />
       <span class="tile-scrim" aria-hidden="true"></span>
     {/if}
     <span class="tile-sign tile-fx" style:filter={fxFilter}>
@@ -241,7 +243,7 @@
   {/if}
 
   {#if wantsThumb}
-    <img class="tile-preview tile-fx" src={thumbSrc} alt="" loading="lazy" draggable="false" style:filter={fxFilter} />
+    <img class="tile-preview tile-fx" src={thumbSrc} alt="" loading="lazy" decoding="async" draggable="false" style:filter={fxFilter} />
   {/if}
 
   {#if !isSign}

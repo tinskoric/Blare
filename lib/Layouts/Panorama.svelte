@@ -6,6 +6,8 @@
   // each segment is a fixed main column with a scrollport and an overlay shelf
   // so viewers seat the visible main content area, never the whole document
   // per-pane scroll offsets persist and the header animates between panes
+  // swipe is power-steered: the finger travel is amplified and a short flick
+  // commits the adjacent pane instead of needing half a screen of drag
   // an optional bottom appbar is one slab: it rises and falls as one element and
   // grows a row above itself to hold the return-to-top button
   import { modal } from '#lib/Dialogs/modalState.svelte.js';
@@ -94,7 +96,7 @@
         if (it.side) out[out.length - 1].sideName = sideName;
       }
     }
-    return out;
+    return out.map((s) => ({ ...s, key: s.key ?? s.key }));
   });
 
   const fpos = $derived(segW > 0
@@ -422,6 +424,11 @@
   }
 
   const THRESHOLD = 8;
+  // power steering: finger travel is doubled on the track and a short flick
+  // or an 18% pull commits the adjacent pane
+  const SWIPE_GAIN = 2;
+  const FLICK_VEL = 0.35;
+  const COMMIT_FRAC = 0.18;
   let press = null;
 
   const clampPan = (v) => {
@@ -435,7 +442,10 @@
     if (e.pointerType !== 'touch' || frozen) return;
     if (e.target.closest?.(NO_PAN)) return;
     stopAnim();
-    press = { id: e.pointerId, cx: e.clientX, cy: e.clientY, base: x, moved: false };
+    press = {
+      id: e.pointerId, cx: e.clientX, cy: e.clientY, base: x,
+      moved: false, lx: e.clientX, lt: performance.now(), vel: 0
+    };
   }
   function pmove(e) {
     if (!press || e.pointerId !== press.id) return;
@@ -446,13 +456,32 @@
       press.moved = true;
       try { trackEl.setPointerCapture(e.pointerId); } catch {}
     }
-    x = clampPan(press.base + dx);
+    const now = performance.now();
+    const dt = Math.max(1, now - press.lt);
+    press.vel = 0.7 * press.vel + 0.3 * ((press.lx - e.clientX) / dt);
+    press.lx = e.clientX;
+    press.lt = now;
+    x = clampPan(press.base + dx * SWIPE_GAIN);
   }
   function pup(e) {
     if (!press || e.pointerId !== press.id) return;
-    const moved = press.moved;
+    const p = press;
     press = null;
-    if (moved) settle();
+    if (!p.moved) return;
+
+    const startI = Math.round(p.base / (segW || 1));
+    const rawDx = p.cx - e.clientX;
+
+    // a flick goes the way the finger was moving; otherwise the amplified
+    // position has usually already crossed the midpoint
+    if (Math.abs(p.vel) > FLICK_VEL) {
+      const dir = p.vel > 0 ? 1 : -1;
+      goTo(startI + dir);
+    } else if (Math.abs(rawDx) > segW * COMMIT_FRAC) {
+      goTo(startI + Math.sign(rawDx));
+    } else {
+      settle();
+    }
   }
   function settle() {
     animateTo(Math.round(x / (segW || 1)) * segW);

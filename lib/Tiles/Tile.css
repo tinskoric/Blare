@@ -8,9 +8,7 @@
   cursor: pointer; text-align: left;
   overflow: visible;
   transform-origin: 50% 50%;
-  transform-style: preserve-3d;
   transition: transform var(--ui-anim-timing-low) cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
   /* pan y vertical swipes scroll the grid horizontal swipes keep flowing as pointer events so the panorama pans */
   touch-action: pan-y;
@@ -30,11 +28,11 @@
 
 .tile-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
+/* plain alpha overlay; blend modes force blend compositing on every tile and stall mobile scroll */
 .tile-tint {
   position: absolute; inset: 0;
   background: var(--ui-accent);
   opacity: 0.2;
-  mix-blend-mode: multiply;
   pointer-events: none;
   transition: var(--ui-anim-timing-low);
 }
@@ -44,7 +42,6 @@
   transform: translate(calc(var(--gx, 0) * var(--ui-fs-small)), calc(var(--gy, 0) * var(--ui-fs-small))) scale(var(--gs, 1));
   transform-origin: center;
   transition: transform var(--ui-anim-timing-low) cubic-bezier(0.4, 0, 0.2, 1), filter var(--ui-anim-timing-low) ease;
-  will-change: transform, filter;
 }
 
 .tile-icon { position: absolute; inset: 0; background: var(--ui-accent); pointer-events: none; }
@@ -106,8 +103,13 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   opacity: 0;
   transition: var(--ui-anim-timing-low);
+  pointer-events: none;
 }
-.tile:hover .tile-title, .tile.pressing .tile-title { opacity: 1; }
+/* hover only where hover exists; touch shows the chip on press so taps never stick it open */
+@media (hover: hover) {
+  .tile:hover .tile-title { opacity: 1; }
+}
+.tile.pressing .tile-title { opacity: 1; }
 
 @media (max-width: 40rem) {
   .tile-title {
