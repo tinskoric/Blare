@@ -3,9 +3,11 @@
   // the top bar holds the file name and the app bar only play/pause and open
   // desktop raises bars on hover/touch; mobile has no hover so a tap raises and they linger
   // clicks are stopped at the stage root so the doc-level delegated handlers never see them
+  // autoplays on mount; a cold open plays muted and unmutes on the first interaction
   import Button from '#lib/Inputs/Button.svelte';
   import { raisebar } from './raisebar.svelte.js';
   import { viewerBar } from './viewerOptions.svelte.js';
+  import { autoplayMedia } from './autoplay.js';
   import { SLIDE_DUR } from '#lib/Animations/timing.js';
   import './InlineMedia.css';
 
@@ -23,6 +25,14 @@
   let cur = $state(0);
   let dur = $state(0);
   let scrub = null;
+
+  // autoplay when the media has data; muted retry when sound is refused
+  $effect(() => {
+    const v = el;
+    void url;
+    if (!v) return;
+    return autoplayMedia(v);
+  });
 
   let mobile = $state(false);
   $effect(() => {
@@ -113,10 +123,12 @@
   onpointerleave={(e) => rb.onPointerLeave(e)}
 >
   {#if isVideo}
+    <!-- playback is started by autoplayMedia() so the element carries no autoplay attribute -->
     <video
       class="il-media"
       src={url}
       playsinline
+      preload="auto"
       bind:this={el}
       onplay={() => (playing = true)}
       onpause={() => (playing = false)}

@@ -5,6 +5,8 @@
   // the heavy stages (milkdown, wavesurfer, pdfjs, prism) lazy load on first use
   // a black loading curtain with the progress ring covers the stage until the
   // active media signals it is ready
+  // video and audio autoplay on open; sound needs a gesture so a cold open plays
+  // muted and unmutes on the first interaction at the slider's volume
   import { attachPortal } from '#lib/Layouts/portal.js';
   import { modal } from '#lib/Dialogs/modalState.svelte.js';
   import Button from '#lib/Inputs/Button.svelte';
@@ -15,6 +17,7 @@
   import { raisebar } from './raisebar.svelte.js';
   import { viewerBar } from './viewerOptions.svelte.js';
   import { requestDownload } from './downloadGuard.svelte.js';
+  import { autoplayMedia } from './autoplay.js';
   import { untrack } from 'svelte';
   import { fade } from 'svelte/transition';
   import './FileViewer.css';
@@ -233,6 +236,15 @@
   const rem = (r) => parseFloat(getComputedStyle(document.documentElement).fontSize) * r;
   $effect(() => { if (el) el.volume = vol / 100; });
 
+  // media autoplays as soon as its element has data; cold opens play muted and
+  // unmute on the first interaction so the slider's volume applies (autoplay.js)
+  $effect(() => {
+    const v = el;
+    void url;
+    if (!v || !isMedia) return;
+    return autoplayMedia(v);
+  });
+
   // toggle reads the element live state so a desync can never wedge the controls
   function toggle() {
     if (!el) return;
@@ -361,6 +373,7 @@
         style:transform={`translate(${tx}px, ${ty}px) scale(${scale})`} />
     </div>
   {:else if K === 'video'}
+    <!-- playback is started by autoplayMedia() so the element carries no autoplay attribute -->
     <video class="stage stage-video" src={url} bind:this={el} playsinline preload="auto"
       onplay={() => (playing = true)} onpause={() => (playing = false)}
       ontimeupdate={() => (cur = el?.currentTime || 0)}
