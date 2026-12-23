@@ -14,13 +14,16 @@
     dropup = false
   } = $props();
 
-  const box = $state({ el: null });
-  const col = $state({ el: null });
+  let boxEl = $state(null);
+  let colEl = $state(null);
   let trigEl = $state(null);
   let hovVal = $state(null);
   let holdVal = $state(null);
 
-  const selectedRow = () => col.el?.querySelector('.dd-option.selected') ?? null;
+  const box = { get el() { return boxEl; } };
+  const col = { get el() { return colEl; } };
+
+  const selectedRow = () => colEl?.querySelector('.dd-option.selected') ?? null;
   const ex = useExpand({ box, col, centerOnOpen: selectedRow, centerOnClose: selectedRow });
 
   const selectedLabel = $derived(options.find((o) => o.value === value)?.label ?? placeholder);
@@ -92,7 +95,7 @@
       role="listbox"
       tabindex="-1"
       aria-label={label || placeholder}
-      bind:this={box.el}
+      bind:this={boxEl}
       onpointerover={onOver}
       onpointerleave={onLeave}
       onpointerdown={tDown}
@@ -100,7 +103,7 @@
       onpointerup={tUp}
       onpointercancel={() => (holdVal = null)}
     >
-      <ul class="dd-list" bind:this={col.el}>
+      <ul class="dd-list" bind:this={colEl}>
         {#each options as o (o.value)}
           <li>
             <button

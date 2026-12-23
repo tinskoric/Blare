@@ -6,12 +6,17 @@
 
   let { value = $bindable(''), getSuggestions = () => [], placeholder = 'search' } = $props();
 
-  const box = $state({ el: null });
-  const col = $state({ el: null });
-  const inputRow = $state({ el: null });
+  let boxEl = $state(null);
+  let colEl = $state(null);
+  let inputRowEl = $state(null);
   let closeRowEl = $state(null);
   let trigEl = $state(null);
   let query = $state('');
+
+  // getter objects let the expand machine track plain state refs
+  const box = { get el() { return boxEl; } };
+  const col = { get el() { return colEl; } };
+  const inputRow = { get el() { return inputRowEl; } };
 
   const ex = useExpand({
     box, col,
@@ -60,8 +65,8 @@
   // while open, track the result list height as typing changes it
   $effect(() => {
     void picks;
-    if (ex.phase !== 'open' || !box.el || !col.el) return;
-    box.el.style.height = `${col.el.getBoundingClientRect().height + 2 * BORD}px`;
+    if (ex.phase !== 'open' || !boxEl || !colEl) return;
+    boxEl.style.height = `${colEl.getBoundingClientRect().height + 2 * BORD}px`;
   });
 </script>
 
@@ -73,9 +78,9 @@
       {value || placeholder}
     </button>
   {:else}
-    <div class="sr-box" role="listbox" tabindex="-1" aria-label={placeholder} bind:this={box.el}>
-      <div class="sr-col" bind:this={col.el}>
-        <div class="sr-input-row" bind:this={inputRow.el}>
+    <div class="sr-box" role="listbox" tabindex="-1" aria-label={placeholder} bind:this={boxEl}>
+      <div class="sr-col" bind:this={colEl}>
+        <div class="sr-input-row" bind:this={inputRowEl}>
           <input
             class="sr-input"
             bind:value={query}
