@@ -1,0 +1,64 @@
+.dd {
+  display: inline-flex; flex-direction: column;
+  min-width: calc(var(--ui-fs-xl)*5);
+  width: max-content;
+  height: max-content;
+  padding: calc(var(--ui-fs-small)/3) 0;
+  position: relative;
+}
+
+/* bottom anchored so the height animation grows the box upward */
+.dd-box.dropup { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; z-index: 70; }
+.dd-slot { width: 100%; pointer-events: none; visibility: hidden; }
+
+.dd.disabled { opacity: 0.5; }
+.dd-label { margin-bottom: var(--ui-fs-small); }
+
+/* the sizer keeps layout space for the widest option while collapsed */
+.dd-sizer { position: absolute; height: 0; overflow: hidden; visibility: hidden; width: max-content; }
+.dd-sizer div { white-space: nowrap; border: 2px solid transparent; }
+
+.dd-trigger {
+  display: block; width: 100%;
+  padding: var(--ui-fs-medium);
+  background: var(--ui-base);
+  border: 2px solid var(--ui-accent);
+  color: var(--ui-accent);
+  font-size: var(--ui-fs-medium);
+  text-align: left; cursor: pointer;
+}
+.dd-trigger:disabled { cursor: default; }
+
+/* border width stays in sync with BORD in expandList */
+.dd-box {
+  overflow: hidden;
+  background: var(--ui-base);
+  border: 2px solid var(--ui-accent);
+  box-sizing: border-box;
+  width: 100%;
+  touch-action: none;
+}
+.dd-list {
+  display: flex; flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  background: var(--ui-base);
+  width: 100%;
+  will-change: transform;
+}
+.dd-list li { display: block; }
+.dd-option {
+  display: block; width: 100%;
+  padding: var(--ui-fs-medium);
+  border: none;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--ui-fs-medium);
+  font-weight: var(--ui-font-weight-medium);
+  text-align: left; cursor: pointer;
+  white-space: nowrap;
+}
+.dd-option.selected { color: var(--ui-accent); background: transparent; }
+.dd-option.hov,
+.dd-option.held { background: var(--ui-accent); color: var(--ui-text); }

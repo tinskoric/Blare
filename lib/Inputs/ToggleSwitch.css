@@ -1,0 +1,37 @@
+/* the squared switch */
+.sw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-fs-small);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw.disabled { cursor: default; opacity: 0.5; }
+.sw-label { font-size: var(--ui-fs-medium); color: var(--ui-muted); }
+
+.sw button {
+  position: relative;
+  width: var(--ui-fs-title); height: var(--ui-fs-large); flex-shrink: 0;
+  border: none; padding: 0;
+  background: var(--ui-reserved);
+  cursor: pointer;
+  transition: var(--ui-anim-timing-low);
+}
+.sw button[aria-checked='true'] { background: var(--ui-accent); }
+.sw button:disabled { cursor: default; }
+
+.sw-knob {
+  position: absolute;
+  top: calc(var(--ui-fs-small)/3);
+  bottom: calc(var(--ui-fs-small)/3);
+  left: calc(var(--ui-fs-small)/3);
+  right: calc(var(--ui-fs-small)/3);
+  width: var(--ui-fs-large);
+  background: var(--ui-alt-accent);
+  transition: var(--ui-anim-timing-low);
+}
+.sw button[aria-checked='true'] .sw-knob {
+  transform: translateX(var(--ui-fs-medium));
+  background: var(--ui-text);
+}

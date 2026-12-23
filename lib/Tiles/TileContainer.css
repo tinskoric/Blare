@@ -1,0 +1,9 @@
+.tc-wrap { width: 100%; padding: var(--ui-fs-small); }
+.tile-container {
+  display: grid;
+  /* column tracks and row height arrive as literal inline px; these are the initial paint only */
+  gap: calc(var(--ui-fs-small)/2);
+  grid-auto-flow: row dense;
+  align-content: start;
+  width: 100%;
+}

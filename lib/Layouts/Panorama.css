@@ -1,0 +1,216 @@
+/* the panorama surface */
+.pano {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100%; min-height: 0; outline: none;
+  overflow: hidden;
+  --peek: 0rem;
+  --title-inset: var(--ui-fs-small);
+}
+@media (min-width: 40rem) { .pano { --peek: var(--ui-fs-title); } }
+
+/* header: overlays the content and scrolls off with the page */
+.pano-header {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 40;
+  padding: 0 0 var(--ui-fs-small) 0;
+  background: var(--ui-base);
+  overflow: hidden;
+  will-change: transform;
+}
+/* only the pane switch animates the header position, live scrolling tracks 1:1 */
+.pano-header.anim {
+  transition: transform var(--ui-anim-timing-low) var(--ui-ease-expand);
+}
+
+.hdr-content {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--ui-base);
+  margin-left: var(--ui-fs-small);
+  padding: var(--ui-fs-medium) 0 0 var(--ui-fs-small);
+}
+.pano-titles {
+  position: relative; min-height: var(--ui-fs-title);
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.visited {
+  display: flex;
+  gap: var(--ui-fs-medium);
+  min-width: 0;
+  padding: 0 0 0 var(--ui-fs-small) 0;
+  will-change: transform;
+}
+.flight-slot { width: 0; height: 0; display: inline-block; }
+.upcoming {
+  position: absolute;
+  left: calc(100% - max(calc(var(--peek) - var(--ui-fs-medium)), var(--ui-fs-medium)));
+  bottom: 0;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 0 0 0 var(--ui-fs-small) 0;
+  flex-shrink: 0;
+}
+.rest { will-change: transform; }
+.edge-host { display: inline-block; will-change: transform; }
+
+.pano .pano-tab {
+  font-size: var(--ui-fs-large);
+  font-weight: var(--ui-font-weight-medium);
+  color: color-mix(in oklab, var(--ui-muted), var(--ui-accent) calc(var(--act, 0) * 100%));
+}
+.pano .pano-tab:hover { color: var(--ui-text); }
+.pano .pano-tab.edge {
+  font-size: var(--ui-fs-large) !important;
+  transform-origin: left bottom;
+}
+.pano-progress {
+  position: relative;
+  height: calc(var(--ui-fs-small)/2);
+  margin: var(--ui-fs-small) 0 0 0;
+  background: var(--ui-reserved);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: height var(--ui-anim-timing-low);
+}
+.pano-progress:active { height: var(--ui-fs-medium); }
+.pp-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--ui-accent), var(--ui-alt-accent));
+  pointer-events: none;
+}
+
+/* viewport: fills the pano, content clipped only by the screen */
+.pano-viewport {
+  flex: 1; min-height: 0;
+  user-select: none; -webkit-user-select: none;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+.pano-viewport img { -webkit-user-drag: none; }
+.pano-track { display: flex; height: 100%; will-change: transform; }
+.pano-segment {
+  display: flex;
+  flex: 0 0 calc(100% - var(--peek));
+  min-width: calc(100% - var(--peek));
+  /* only a small side gutter remains; top/bottom run to the screen edges */
+  padding: 0 var(--ui-fs-medium) 0 var(--ui-fs-small);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* the main content column is the fixed-height scrollport every page shares */
+.seg-main {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 0 0 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.seg-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
+/* the header-height spacer keeps content clear of the overlaying header at rest */
+.seg-pad { flex-shrink: 0; }
+.seg-scroll > * { max-width: 100%; }
+
+/* the viewer seats over the visible main content area, below the title area still on screen */
+.seg-overlay {
+  position: absolute;
+  inset: 0;
+  top: var(--pano-cover-h, 0px);
+  z-index: 30;
+  pointer-events: none;
+}
+.seg-overlay > * { pointer-events: auto; }
+.seg-footpad { flex-shrink: 0; }
+
+/* the sidebar is one column everywhere */
+.sidepane {
+  flex: 0 0 var(--ui-sidepane-width);
+  min-width: calc(var(--ui-sidepane-width) - var(--ui-fs-small));
+  padding: calc(var(--pano-hdr-h, 0px) + var(--ui-fs-small)) var(--ui-fs-small) 2rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.side-only .sidepane { flex: 1; width: 100%; }
+@media (max-width: 40rem) {
+  .seg-main { padding: 0 var(--ui-fs-small) 0 calc(var(--ui-fs-small)/2); }
+  .sidepane { flex-basis: 100%; min-width: 100%; }
+}
+
+/* shared viewer seating */
+.viewer-seat { position: absolute; inset: 0; z-index: 30; display: flex; overflow: hidden; }
+
+.viewer-full {
+  position: fixed; inset: 0; z-index: 1300;
+  display: flex; overflow: hidden;
+  background: var(--ui-base);
+}
+
+@media (max-width: 40rem) {
+  .viewer-full.pdf .sheet { width: 170%; }
+  .viewer-full.pdf .stage { overflow-x: auto; }
+}
+
+.pano-appbar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 46;
+  background: var(--ui-reserved);
+  padding: var(--ui-fs-small) var(--ui-fs-large);
+  transform: translateY(calc(100% + var(--bottom-h, 0px)));
+  pointer-events: none;
+  transition: transform var(--ui-anim-timing-low) var(--ui-ease-expand);
+}
+.pano-appbar.raised {
+  transform: translateY(calc(-1 * var(--bottom-h, 0px)));
+  pointer-events: auto;
+}
+.pano-appbar-row { display: flex; align-items: center; justify-content: center; gap: var(--ui-fs-small); }
+
+.pano-topfoot { position: relative; width: 100%; }
+
+/* the bottom appbar is one slab: it enters and leaves as one element,
+   and the grid row above its content expands to hold return to top */
+.pano-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 45;
+  background: var(--ui-reserved);
+  animation: pano-bar-rise var(--ui-dur-slide) var(--ui-ease-swipe) both;
+}
+.pano-bottom.leaving { animation-name: pano-bar-fall; }
+@keyframes pano-bar-rise {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes pano-bar-fall {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+.pano-bottom-slot { position: relative; z-index: 1; }
+
+.pano-bar-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--ui-anim-timing-low) var(--ui-ease-expand);
+}
+.pano-bar-expand.raised { grid-template-rows: 1fr; }
+.pano-bar-expand-inner { overflow: hidden; min-height: 0; }
+.pano-bar-expand-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--ui-fs-small);
+  padding: var(--ui-fs-small) var(--ui-fs-large) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pano-bottom, .pano-bottom.leaving { animation: none; }
+  .pano-bar-expand { transition: none; }
+}

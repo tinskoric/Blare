@@ -1,0 +1,48 @@
+/* the gradient slider bar */
+.sd { position: relative; display: flex; flex-direction: column; width: 100%; touch-action: none; }
+.sd.vertical { width: auto; height: 100%; }
+.sd-vmain { display: flex; align-items: center; width: 100%; }
+.sd.vertical .sd-vmain { flex: 1; min-height: 0; flex-direction: row; align-items: stretch; width: auto; }
+
+/* bar reacts to click */
+.sd-track {
+  position: relative;
+  flex: 1;
+  height: calc(var(--ui-fs-small)/2);
+  margin: 0;
+  background: var(--ui-reserved);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  transition: var(--ui-anim-timing-low);
+  outline: none;
+}
+.sd-track.active { height: var(--ui-fs-medium); }
+.sd.vertical .sd-track { flex: 0 0 auto; width: calc(var(--ui-fs-small)/2); height: 100%; }
+.sd.vertical .sd-track.active { height: 100%; width: var(--ui-fs-medium); }
+/* bar fills with gradient */
+.sd-track::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: var(--fill, 0%);
+  background: linear-gradient(90deg, var(--ui-accent), var(--ui-alt-accent));
+}
+.sd.vertical .sd-track::before {
+  top: auto; bottom: 0; left: 0; right: 0;
+  width: 100%;
+  height: var(--fill, 0%);
+  background: linear-gradient(0deg, var(--ui-accent), var(--ui-alt-accent));
+}
+/* text above/next to bar details current val when active */
+.sd-bubble {
+  position: absolute;
+  bottom: calc(100% + (var(--ui-fs-small)/2));
+  transform: translateX(-50%);
+  color: var(--ui-text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.sd-bubble.active { opacity: 1; }
+.sd-bubble.vertical { bottom: auto; right: calc(100% + (var(--ui-fs-small)/2)); transform: translateY(-50%); }

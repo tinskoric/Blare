@@ -1,0 +1,78 @@
+/* tabs read like headings */
+.pivot-head {
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.pivot-head .pivot-tab {
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-large);
+  font-weight: calc(var(--ui-font-weight-medium) + 100);
+  line-height: 1.15;
+}
+.pivot-head .pivot-tab:hover {
+  color: color-mix(in srgb, var(--ui-hover) 50%, var(--ui-accent));
+}
+.pivot-head .pivot-tab.active {
+  color: var(--ui-accent);
+}
+
+.pivot-body {
+  margin-top: var(--ui-fs-small);
+  color: var(--ui-text);
+  font-size: var(--ui-fs-large);
+  line-height: 1.4;
+}
+.pivot-stack { position: relative; }
+
+/* the secondary ground is the pane itself: it hugs the content and never stretches */
+.pivot-pane {
+  position: relative; z-index: 1;
+  min-width: 0;
+  background: var(--ui-reserved);
+  padding: var(--ui-fs-small) var(--ui-fs-medium);
+}
+/* the outgoing pane overlays at its own text height so its ground travels */
+.pivot-pane.leaving {
+  position: absolute;
+  top: 0; left: 0; width: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* visualizations keep the body ground so they stand out on the secondary color */
+.pivot-pane figure,
+.pivot-pane img,
+.pivot-pane svg,
+.pivot-pane canvas,
+.pivot-pane video,
+.pivot-pane iframe,
+.pivot-pane table,
+.pivot-pane pre,
+.pivot-pane .html-widget,
+.pivot-pane .cell-output-display {
+  background: var(--ui-base);
+}
+.pivot-pane figure,
+.pivot-pane table,
+.pivot-pane pre,
+.pivot-pane .html-widget {
+  padding: var(--ui-fs-small);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.pivot-pane img,
+.pivot-pane svg,
+.pivot-pane canvas,
+.pivot-pane video,
+.pivot-pane iframe {
+  display: block;
+  max-width: 100%;
+}
+
+/* smaller nested items keep their own hierarchy inside the larger content size */
+.pivot-pane .ui-label,
+.pivot-pane .toc-link {
+  font-size: var(--ui-fs-medium);
+}

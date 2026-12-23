@@ -1,0 +1,83 @@
+.tx-stage {
+  flex: 1; min-height: 0; width: 100%;
+  background: var(--ui-base);
+  box-sizing: border-box;
+  overflow-y: auto;
+  /* content hugs the ground and the top gap clears the viewer header bar */
+  padding: var(--ui-fs-title) var(--ui-fs-small) var(--ui-fs-small);
+}
+.tx-page { margin: 0 auto; }
+.tx-md-host { min-height: 100%; }
+
+.tx-raw {
+  display: block; width: 100%; min-height: 100%;
+  border: none; outline: none; resize: none;
+  padding: 0; margin: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  line-height: 1.6;
+}
+
+/* the code overlay: both layers identical in every metric */
+.tx-code-wrap { position: relative; min-height: 100%; }
+.tx-hl {
+  position: absolute; inset: 0;
+  margin: 0; padding: 0;
+  background: transparent;
+  overflow: auto;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ui-fs-medium);
+  line-height: 1.6;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ui-text);
+  pointer-events: none;
+}
+.tx-hl code { font: inherit; background: none; }
+.tx-raw.tx-code {
+  position: relative; z-index: 2;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ui-fs-medium);
+  line-height: 1.6;
+  letter-spacing: normal;
+  color: transparent;
+  caret-color: var(--ui-accent);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.tx-raw.tx-code::selection { background: var(--ui-selection); color: transparent; }
+
+/* gutter mode: lines unwrap so numbers align with visual rows */
+.tx-code-wrap.gutter .tx-hl { white-space: pre; word-break: normal; }
+.tx-code-wrap.gutter .tx-raw.tx-code { white-space: pre; word-break: normal; }
+
+/* the gutter hangs off the sheet left edge as a muted strip down the page */
+.tx-gut {
+  position: absolute; top: 0; left: calc(-1*var(--ui-fs-title)/1.65);
+  width: var(--ui-fs-large); height: 100%;
+  margin: 0; padding: 0 calc(var(--ui-fs-small)/1.5) 0 0;
+  overflow: visible;
+  background: var(--ui-hover);
+  font-family: ui-monospace, monospace;
+  font-size: var(--ui-fs-medium);
+  line-height: 1.6;
+  letter-spacing: normal;
+  color: var(--ui-muted);
+  text-align: right;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* prism token colors ride the theme accent pair, never rainbow */
+.tx-hl .token.keyword { color: var(--ui-alt-accent); }
+.tx-hl .token.string  { color: color-mix(in srgb, var(--ui-alt-accent) 60%, var(--ui-text)); }
+.tx-hl .token.function { color: var(--ui-accent); }
+.tx-hl .token.comment, .tx-hl .token.prolog, .tx-hl .token.doctype, .tx-hl .token.cdata {
+  color: var(--ui-muted); font-style: italic;
+}
+.tx-hl .token.number, .tx-hl .token.boolean, .tx-hl .token.constant { color: var(--ui-text); }
+.tx-hl .token.punctuation, .tx-hl .token.operator { color: var(--ui-muted); }
+.tx-hl .token.tag, .tx-hl .token.attr-name, .tx-hl .token.selector { color: var(--ui-accent); }
+.tx-hl .token.attr-value { color: color-mix(in srgb, var(--ui-alt-accent) 60%, var(--ui-text)); }

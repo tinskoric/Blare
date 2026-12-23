@@ -1,0 +1,166 @@
+/* the surface: zero crepe padding so the md sheet hugs its page padding like the raw sheet */
+.md { width: 100%; min-height: var(--ui-fs-title); }
+.md.readonly { pointer-events: none; }
+
+/* crepe theme variables bridged to kit tokens so crepe internals paint themselves */
+.md {
+  --crepe-color-background: var(--ui-base);
+  --crepe-color-on-background: var(--ui-text);
+  --crepe-color-surface: var(--ui-reserved);
+  --crepe-color-surface-low: var(--ui-hover);
+  --crepe-color-on-surface: var(--ui-text);
+  --crepe-color-on-surface-low: var(--ui-text);
+  --crepe-color-primary: var(--ui-accent);
+  --crepe-color-on-primary: var(--ui-text);
+  --crepe-color-outline: var(--ui-hover);
+  --crepe-color-divider: var(--ui-reserved);
+}
+
+.md .milkdown { padding: 0 !important; margin: 0 !important; }
+.md .ProseMirror {
+  caret-color: var(--ui-accent);
+  color: var(--ui-text);
+  outline: none;
+  min-height: var(--ui-fs-title);
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.md .ProseMirror ::selection { background: var(--ui-hover); }
+
+/* metro: nothing inside the md surface is rounded */
+.md * { border-radius: 0 !important; }
+
+/* document typography */
+.md h1, .md h2 { color: var(--ui-text); font-weight: calc(var(--ui-font-weight-heavy) + 100); margin: var(--ui-fs-medium) 0 calc(var(--ui-fs-small)/2); }
+.md h3, .md h4 { color: var(--ui-text); font-weight: calc(var(--ui-font-weight-medium) + 100); margin: var(--ui-fs-medium) 0 calc(var(--ui-fs-small)/3); }
+.md p { line-height: 1.6; margin: var(--ui-fs-small) 0; }
+.md a { color: var(--ui-accent); text-decoration: none; }
+.md a:hover { color: var(--ui-text); text-decoration: none; }
+.md a:active { color: var(--ui-alt-accent); }
+.md blockquote {
+  line-height: 1.6; margin: var(--ui-fs-small) 0; padding-left: var(--ui-fs-small);
+  border-left: 2px solid var(--ui-reserved); color: var(--ui-muted);
+}
+.md code { font-family: ui-monospace, monospace; background: var(--ui-reserved); padding: calc(var(--ui-fs-small)/4) calc(var(--ui-fs-small)/2); }
+.md pre { background: var(--ui-reserved); padding: var(--ui-fs-small) var(--ui-fs-medium); overflow-x: auto; }
+.md pre code { background: transparent; padding: 0; }
+.md hr { border: none; border-top: 2px solid var(--ui-reserved); margin: var(--ui-fs-medium) 0; }
+.md table { border-collapse: collapse; }
+.md th, .md td { border: 2px solid var(--ui-reserved); padding: calc(var(--ui-fs-small)/2) var(--ui-fs-small); }
+.md img { max-width: 100%; }
+
+/* lists and markers: text color through every channel crepe draws them */
+.md .milkdown ul, .md .milkdown ol, .md .milkdown li { color: var(--ui-text) !important; }
+.md .milkdown li::marker,
+.md .milkdown li[data-item-type]::marker,
+.md .milkdown li[data-list-type]::marker { color: var(--ui-text) !important; }
+.md .milkdown ul li::before,
+.md .milkdown ol li::before,
+.md .milkdown li[data-item-type]::before,
+.md .milkdown li[data-list-type]::before { color: var(--ui-text) !important; }
+
+/* code blocks: crepe's codemirror surface */
+.md .milkdown-code-block {
+  background: var(--ui-reserved) !important;
+  border: 2px solid var(--ui-hover) !important;
+  margin: var(--ui-fs-title) 0 !important;
+}
+.md .milkdown-code-block .cm-editor,
+.md .milkdown-code-block .cm-scroller { background: var(--ui-reserved) !important; }
+.md .milkdown-code-block .cm-gutters { background: var(--ui-hover) !important; border: none !important; color: var(--ui-text) !important; }
+.md .milkdown-code-block .cm-content { caret-color: var(--ui-accent); font-family: ui-monospace, monospace; }
+.md .milkdown-code-block .cm-selectionBackground { background: var(--ui-accent); }
+.md .milkdown-code-block .cm-activeLine { background: var(--ui-hover); }
+
+/* cm legacy mode tokens: the same restrained accent grammar as the prism skin */
+.md .cm-keyword { color: var(--ui-alt-accent); }
+.md .cm-string, .md .cm-string-2 { color: color-mix(in srgb, var(--ui-alt-accent) 60%, var(--ui-text)); }
+.md .cm-variable, .md .cm-property { color: var(--ui-text); }
+.md .cm-comment { color: var(--ui-muted); font-style: italic; }
+.md .cm-number, .md .cm-atom, .md .cm-builtin, .md .cm-def { color: var(--ui-accent); }
+.md .cm-operator, .md .cm-punctuation { color: var(--ui-muted); }
+.md .cm-tag, .md .cm-meta { color: var(--ui-accent); }
+
+/* the code block tools row */
+.md .milkdown .language-button,
+.md .milkdown .copy-button {
+  background: var(--ui-hover) !important;
+  color: var(--ui-text) !important;
+  border: none !important;
+  font-family: inherit !important;
+  font-size: var(--ui-fs-small) !important;
+}
+.md .milkdown .language-button:hover,
+.md .milkdown .copy-button:hover { background: var(--ui-accent) !important; color: var(--ui-text) !important; }
+.md .milkdown .language-button .milkdown-icon svg,
+.md .milkdown .copy-button .milkdown-icon svg { stroke: var(--ui-text) !important; }
+
+/* the language picker */
+.md .milkdown .language-picker { z-index: 20; }
+.md .milkdown .language-picker .list-wrapper {
+  background: var(--ui-reserved) !important;
+  border: 2px solid var(--ui-hover) !important;
+  box-shadow: none !important;
+}
+.md .milkdown .language-picker .search-box { background: var(--ui-hover) !important; border-bottom: 1px solid var(--ui-reserved) !important; }
+.md .milkdown .language-picker .search-input {
+  background: transparent !important;
+  color: var(--ui-text) !important;
+  border: none !important;
+  outline: none !important;
+  font-family: inherit !important;
+  font-size: var(--ui-fs-small) !important;
+}
+.md .milkdown .language-picker .search-input::placeholder { color: var(--ui-muted) !important; }
+.md .milkdown .language-picker .search-box .milkdown-icon svg { stroke: var(--ui-text) !important; }
+.md .milkdown .language-list { background: var(--ui-reserved) !important; }
+.md .milkdown .language-list-item { color: var(--ui-text) !important; background: transparent !important; }
+.md .milkdown .language-list-item:hover,
+.md .milkdown .language-list-item[aria-selected="true"] { background: var(--ui-accent) !important; color: var(--ui-text) !important; }
+
+/* the link tooltip */
+.md .milkdown-link-preview .link-preview {
+  background: var(--ui-reserved) !important;
+  border: 2px solid var(--ui-hover) !important;
+}
+.md .milkdown-link-preview .link-display { color: var(--ui-accent) !important; font-size: var(--ui-fs-small) !important; }
+.md .milkdown-link-preview .link-icon,
+.md .milkdown-link-preview .link-edit-button,
+.md .milkdown-link-preview .link-remove-button { color: var(--ui-text) !important; background: transparent !important; }
+.md .milkdown-link-preview .link-edit-button:hover,
+.md .milkdown-link-preview .link-remove-button:hover { color: var(--ui-accent) !important; }
+.md .milkdown-link-edit .link-edit .input-area {
+  background: var(--ui-reserved) !important;
+  color: var(--ui-text) !important;
+  border: 1px solid var(--ui-hover) !important;
+  outline: none !important;
+  font-family: inherit !important;
+  font-size: var(--ui-fs-small) !important;
+}
+
+/* the slash menu themed in case a crepe version ever still shows it */
+.md .milkdown-slash-menu {
+  background: var(--ui-reserved) !important;
+  border: 2px solid var(--ui-hover) !important;
+  color: var(--ui-text) !important;
+}
+.md .milkdown-slash-menu .tab-group { color: var(--ui-text) !important; }
+
+/* generic backstops for any crepe surface not covered above */
+.md .milkdown button {
+  background: var(--ui-hover) !important;
+  color: var(--ui-text) !important;
+  border: none !important;
+  font-family: inherit !important;
+  font-size: var(--ui-fs-small) !important;
+  cursor: pointer;
+}
+.md .milkdown input {
+  background: var(--ui-reserved) !important;
+  color: var(--ui-text) !important;
+  border: 1px solid var(--ui-hover) !important;
+  font-family: inherit !important;
+  font-size: var(--ui-fs-small) !important;
+  outline: none !important;
+}
+.md .milkdown input::placeholder { color: var(--ui-muted) !important; }

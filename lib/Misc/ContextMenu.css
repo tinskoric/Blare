@@ -1,0 +1,23 @@
+/* context menu popover */
+.cm-root { display: contents; }
+.cm {
+  position: fixed; z-index: 1400;
+  min-width: calc(var(--ui-fs-xl)*5);
+  width: max-content;
+  height: max-content;
+  padding: calc(var(--ui-fs-small)/3) 0 calc(var(--ui-fs-small)/3) 0;
+  background: var(--ui-base);
+  border: 2px solid var(--ui-accent);
+  pointer-events: auto;
+}
+.cm .cm-item {
+  display: block; width: 100%;
+  padding: var(--ui-fs-medium) var(--ui-fs-medium) var(--ui-fs-medium) var(--ui-fs-medium);
+  background: var(--ui-base); border: none; cursor: pointer;
+  color: var(--ui-text);
+  font-size: var(--ui-fs-medium);
+  font-weight: var(--ui-font-weight-medium);
+  text-align: left; white-space: nowrap;
+}
+.cm .cm-item:hover:not(:disabled) { background: var(--ui-accent); color: var(--ui-text); }
+.cm .cm-item:disabled { opacity: 0.5; cursor: default; }

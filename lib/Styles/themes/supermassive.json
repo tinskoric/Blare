@@ -1,0 +1,19 @@
+{
+  "name": "supermassive",
+  "description": "Like that one Muse song.",
+  "font": "'Hanken Grotesk', system-ui, sans-serif",
+  "colors": {
+    "base": "#2A263F",
+    "reserved": "#5E403E",
+    "hover": "#454E8E",
+    "muted": "#5E403E",
+    "text": "#63271A",
+    "accent": "#B94B33",
+    "alt-accent": "#353D7D",
+    "disabled": "#5E403E",
+    "error": "#941835",
+    "warn": "#946b35",
+    "ok": "#155835",
+    "info": "#1518b4"
+  }
+}

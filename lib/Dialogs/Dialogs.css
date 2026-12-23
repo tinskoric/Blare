@@ -1,0 +1,41 @@
+/* regular dialogs */
+
+.dlg-anchor {
+  position: fixed; inset: 0; z-index: 1400;
+  display: flex; align-items: center;
+  background: color-mix(in srgb, var(--ui-base) 80%, transparent);
+  pointer-events: auto;
+}
+.dlg-holder { width: 100%; display: flex; justify-content: center; }
+.dlg-inner { width: min(44rem, 86%); margin: 0 auto; }
+.dlg-body { display: flex; flex-direction: column; gap: 0.9rem; }
+
+/* shared interior bits across the kinds */
+.dlg-title { font-size: var(--ui-fs-title); font-weight: calc(var(--ui-font-weight-medium) + 100); }
+.dlg-message { margin: 0.35rem 0 1rem; opacity: 0.85; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.5rem; }
+.dlg-field { display: flex; flex-direction: column; }
+
+/* the login page */
+.login {
+  position: fixed; inset: 0; z-index: 1400;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ui-base);
+  animation: login-in var(--ui-dur-slide) var(--ui-ease-slide) both;
+}
+@keyframes login-in { from { opacity: 0; } to { opacity: 1; } }
+.login-bg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.login-holder { position: relative; width: 100%; }
+
+/* taller padding is the login's only contribution to the shared band */
+.login-band { padding: 2.5rem 0 2rem; }
+.login-inner { width: min(28rem, 86%); margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+.login-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.login-field > span { font-size: var(--ui-fs-small); color: var(--ui-muted); letter-spacing: 0.08em; }

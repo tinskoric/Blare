@@ -1,0 +1,19 @@
+{
+  "name": "heartbreak",
+  "description": "In the night I here em talk.",
+  "font": "'Hanken Grotesk', system-ui, sans-serif",
+  "colors": {
+    "base": "#C3D0CF",
+    "reserved": "#626868",
+    "hover": "#e1e8e7",
+    "muted": "#4e5353",
+    "text": "#141515",
+    "accent": "#DF3320",
+    "alt-accent": "#106670",
+    "disabled": "#272a29",
+    "error": "#e16868",
+    "warn": "#e1bb68",
+    "ok": "#62a868",
+    "info": "#6268e7"
+  }
+}

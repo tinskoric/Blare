@@ -1,0 +1,46 @@
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--ui-fs-xl);
+  padding: var(--ui-fs-small) var(--ui-fs-medium);
+  font-weight: var(--ui-font-weight-medium);
+  background: var(--ui-accent);
+  color: var(--ui-text);
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: var(--ui-anim-timing-low);
+}
+.ui-btn:hover { background: color-mix(in srgb, var(--ui-accent) 60%, var(--ui-alt-accent)); }
+.ui-btn:active { background: color-mix(in srgb, var(--ui-accent) 20%, var(--ui-alt-accent)); }
+.ui-btn:disabled { opacity: 0.4; cursor: default; }
+
+.ui-btn.secondary { background: var(--ui-reserved); }
+.ui-btn.secondary:hover { background: color-mix(in srgb, var(--ui-reserved) 50%, var(--ui-hover)); }
+.ui-btn.secondary:active { background: color-mix(in srgb, var(--ui-reserved) 10%, var(--ui-hover)); }
+
+.ui-btn.outline { background: transparent; border: 1px solid var(--ui-reserved); }
+.ui-btn.outline:hover { background: var(--ui-hover); border: 1px solid color-mix(in srgb, var(--ui-accent) 60%, var(--ui-alt-accent)); }
+.ui-btn.outline:active {
+  background: color-mix(in srgb, var(--ui-accent) 20%, var(--ui-alt-accent));
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 20%, var(--ui-alt-accent));
+}
+
+.ui-btn.ghost { background: var(--ui-base); }
+.ui-btn.ghost:hover { background: color-mix(in srgb, var(--ui-hover) 80%, var(--ui-accent)); }
+.ui-btn.ghost:active { background: color-mix(in srgb, var(--ui-accent) 60%, var(--ui-alt-accent)); }
+
+.ui-btn.danger { background: color-mix(in srgb, var(--ui-error) 60%, var(--ui-base)); }
+.ui-btn.danger:hover { background: color-mix(in srgb, var(--ui-error) 80%, var(--ui-hover)); }
+.ui-btn.danger:active { background: var(--ui-error); }
+
+/* the round back button */
+.btn-round {
+  width: var(--ui-fs-title); height: var(--ui-fs-title); border-radius: 50%; flex-shrink: 0;
+  font-weight: var(--ui-font-weight-heavy);
+  border: 4px solid var(--ui-reserved); background: var(--ui-base);
+  color: var(--ui-text); font-size: var(--ui-fs-large); cursor: pointer;
+}
+.btn-round:hover:not(:disabled) { border-color: var(--ui-accent); }
+
+button.is-muted { color: var(--ui-disabled); cursor: default; pointer-events: none; }

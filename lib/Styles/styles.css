@@ -1,0 +1,142 @@
+/* kit tokens, base styles and shared chrome */
+
+:root {
+  /* the twelve color tokens */
+  --ui-base: #070707;
+  --ui-reserved: #242424;
+  --ui-hover: #1a1a1a;
+  --ui-muted: #868686;
+  --ui-text: #f2f2f2;
+  --ui-accent: #e50082;
+  --ui-alt-accent: #fd8320;
+  --ui-disabled: #868686;
+  --ui-error: #f85960;
+  --ui-warn: #fd8320;
+  --ui-ok: #4ab76b;
+  --ui-info: #0090c5;
+  /* the selection wash, overwritten by the theme driver on hydrate */
+  --ui-selection: color-mix(in srgb, #e50082 22%, transparent);
+
+  /* typography */
+  --ui-font: 'Hanken Grotesk', system-ui, sans-serif;
+  --ui-font-pixel: 'Silkscreen', ui-monospace, monospace;
+  --ui-font-weight-light: 200;
+  --ui-font-weight-medium: 400;
+  --ui-font-weight-heavy: 600;
+  --ui-radius: 0px;
+
+  /* the only font sizes anywhere: tune here */
+  --ui-fs-small: 0.7rem;
+  --ui-fs-medium: 1.2rem;
+  --ui-fs-large: 1.7rem;
+  --ui-fs-xl: 2.2rem;
+  --ui-fs-title: 3.4rem;
+  --ui-sidepane-width: calc(var(--ui-fs-title)*6);
+
+  /* css side of the timing tokens (see Animations/timing.js) */
+  --ui-anim-timing-low: 0.21s;
+  --ui-anim-timing-mid: 0.51s;
+}
+
+* { box-sizing: border-box; scrollbar-width: none; user-select: none; -webkit-user-select: none; }
+::-webkit-scrollbar { display: none; }
+
+/* text only selection */
+p, h1, h2, h3, h4, h5, h6, li, td, th, pre, code, blockquote,
+input, textarea { user-select: text; -webkit-user-select: text; }
+
+::selection { background: var(--ui-selection, color-mix(in srgb, var(--ui-accent) 22%, transparent)); }
+:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: calc(var(--ui-fs-small)/2); }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--ui-base);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--ui-fs-medium);
+  font-weight: var(--ui-font-weight-medium);
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-weight: calc(var(--ui-font-weight-medium) + 100); margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* links never underline: accent at rest, text on hover, alt on press */
+a { color: var(--ui-accent); text-decoration: none; }
+a:hover { color: var(--ui-text); text-decoration: none; }
+a:active { color: var(--ui-alt-accent); }
+
+/* the display title scales through --fit, a multiplier the fitting driver sets */
+.ui-title { font-size: calc(clamp(2rem, 5vw, 3.5rem) * var(--fit, 1)); line-height: 1.05; }
+.ui-title-accent { color: var(--ui-accent); }
+.ui-label { font-size: var(--ui-fs-small); font-weight: var(--ui-font-weight-heavy); color: var(--ui-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.ui-muted { color: var(--ui-muted); }
+.ui-panel { background: var(--ui-base); border: 1px solid var(--ui-reserved); padding: 1rem; }
+.ui-card { background: var(--ui-reserved); padding: 0.75rem 1rem; }
+
+/* input grammar */
+.ui-input {
+  background: var(--ui-base);
+  border: 1px solid var(--ui-reserved);
+  padding: 0.45rem 0.7rem;
+  width: 100%;
+  outline: none;
+  color: var(--ui-text);
+}
+.ui-input:focus { border-color: var(--ui-accent); }
+textarea.ui-input { resize: none; min-height: 3rem; }
+
+/* tab grammar shared by panorama and pivot */
+.ui-tab {
+  background: none; border: none; cursor: pointer; padding: 0;
+  font-weight: var(--ui-font-weight-heavy);
+  white-space: nowrap;
+  color: var(--ui-muted);
+}
+.ui-tab:hover { color: var(--ui-text); }
+
+/* mask grammar: set the source via --mask-src */
+.ui-mask {
+  mask-image: var(--mask-src); mask-size: contain;
+  mask-position: center; mask-repeat: no-repeat;
+  -webkit-mask-image: var(--mask-src); -webkit-mask-size: contain;
+  -webkit-mask-position: center; -webkit-mask-repeat: no-repeat;
+}
+
+/* the simulated us letter sheet shared by the text and docs stages */
+.sheet {
+  width: min(8.5in, 100%);
+  box-sizing: border-box;
+  min-height: 100%;
+  background: var(--ui-base);
+  border: 2px solid var(--ui-reserved);
+  padding: 1.1rem;
+}
+
+/* dialog band chrome shared by the dialog kinds */
+.dialog-band {
+  width: 100%;
+  background: var(--ui-base);
+  color: var(--ui-text);
+  padding: 2rem 0 1.5rem;
+  box-shadow: 0 1.125rem 3.75rem rgba(0, 0, 0, 0.55);
+}
+
+/* blare press flash layers */
+.blare-host { position: relative; overflow: hidden; }
+.blare-img {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .blare-img { display: none; }
+}

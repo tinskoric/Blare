@@ -1,0 +1,77 @@
+.il-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ui-base);
+  border: 2px solid var(--ui-hover);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.il-stage.audio { aspect-ratio: auto; height: calc(var(--ui-fs-title) * 2); }
+
+.il-media {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  background: var(--ui-base);
+  cursor: pointer;
+}
+
+.il-audio-face {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ui-base);
+  color: var(--ui-text);
+  font-size: var(--ui-fs-medium);
+  cursor: pointer;
+}
+.il-audio-face audio { display: none; }
+
+/* the top bar mirrors FileViewer's .fv-head minus the back button */
+.il-head {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: var(--ui-fs-small);
+  padding: var(--ui-fs-small);
+  background: var(--ui-reserved);
+  transform: translateY(-100%);
+  pointer-events: none;
+  transition: transform var(--ui-anim-timing-low) var(--ui-ease-expand);
+}
+.il-head.raised { transform: translateY(0); }
+.il-name {
+  font-size: var(--ui-fs-medium); color: var(--ui-text);
+  font-weight: var(--ui-font-weight-heavy);
+  background: var(--ui-reserved);
+  padding: calc(var(--ui-fs-small)/3) var(--ui-fs-small);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.il-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  background: var(--ui-reserved);
+  transform: translateY(100%);
+  pointer-events: none;
+  transition: transform var(--ui-anim-timing-low) var(--ui-ease-expand);
+}
+.il-bar.raised { transform: translateY(0); pointer-events: auto; }
+
+.il-scrub {
+  position: relative;
+  height: calc(var(--ui-fs-small)/2);
+  background: var(--ui-reserved);
+  cursor: pointer; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  transition: height var(--ui-anim-timing-low);
+}
+.il-scrub:active { height: var(--ui-fs-medium); }
+.il-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--ui-accent), var(--ui-alt-accent));
+  pointer-events: none;
+}
+
+.il-bar-row {
+  display: flex; align-items: center; justify-content: space-around;
+  gap: var(--ui-fs-small);
+  padding: var(--ui-fs-small) var(--ui-fs-medium);
+}

@@ -1,0 +1,70 @@
+/* the search box */
+.sr {
+  display: flex; flex-direction: column;
+  width: 100%;
+  /* one row height for trigger, input row and options alike */
+  --row-h: calc(var(--ui-fs-title) * 1.3);
+}
+
+.sr-trigger {
+  display: flex; align-items: center;
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 var(--ui-fs-small);
+  background: var(--ui-base);
+  border: 2px solid var(--ui-accent);
+  color: var(--ui-muted);
+  font-size: var(--ui-fs-medium);
+  font-weight: var(--ui-font-weight-medium);
+  text-align: left; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sr-trigger.filled { color: var(--ui-accent); }
+
+.sr-box {
+  overflow: hidden;
+  background: var(--ui-base);
+  border: 2px solid var(--ui-accent);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.sr-col {
+  display: flex; flex-direction: column; gap: calc(var(--ui-fs-small)/3);
+  background: var(--ui-base);
+  width: 100%;
+  will-change: transform;
+}
+
+/* the inner complement of the trigger height so a zero-result expansion is height neutral */
+.sr-input-row { display: block; }
+.sr-input {
+  display: flex; align-items: center;
+  width: 100%;
+  height: calc(var(--row-h) - (var(--ui-fs-small)/3));
+  padding: 0 var(--ui-fs-small);
+  background: transparent;
+  border: none; outline: none;
+  font-size: var(--ui-fs-medium);
+  font-weight: var(--ui-font-weight-medium);
+}
+.sr-input::placeholder { color: var(--ui-muted); }
+
+.sr-option {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ui-fs-small);
+  width: 100%;
+  height: calc(var(--row-h) - (var(--ui-fs-small)/3));
+  padding: 0 var(--ui-fs-small);
+  border: none;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--ui-fs-medium);
+  text-align: left; cursor: pointer;
+  white-space: nowrap;
+}
+.sr-option.selected { color: var(--ui-accent); background: transparent; }
+/* hover styling only lands once the box has settled open */
+.sr.open .sr-option:hover { background: var(--ui-accent); color: var(--ui-text); }
+.sr.open .sr-option.selected:hover { color: var(--ui-text); }
+.sr-meta { font-size: var(--ui-fs-medium); color: var(--ui-muted); font-weight: var(--ui-font-weight-medium); }
+.sr.open .sr-option:hover .sr-meta { color: var(--ui-text); }

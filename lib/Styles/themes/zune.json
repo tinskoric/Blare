@@ -1,0 +1,19 @@
+{
+  "name": "zune",
+  "description": "Imagine if it sold well.",
+  "font": "'Hanken Grotesk', system-ui, sans-serif",
+  "colors": {
+    "base": "#070707",
+    "reserved": "#242424",
+    "hover": "#1a1a1a",
+    "muted": "#868686",
+    "text": "#f2f2f2",
+    "accent": "#e50082",
+    "alt-accent": "#fd8320",
+    "disabled": "#868686",
+    "error": "#f85960",
+    "warn": "#fd8320",
+    "ok": "#4ab76b",
+    "info": "#0090c5"
+  }
+}

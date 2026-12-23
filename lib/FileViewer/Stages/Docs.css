@@ -1,0 +1,34 @@
+.pdf-stage {
+  flex: 1; min-height: 0; width: 100%;
+  background: var(--ui-base);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--ui-fs-title) var(--ui-fs-small) var(--ui-fs-title);
+}
+
+.pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+
+.pdf-pages .pdf-page {
+  position: relative; flex-shrink: 0;
+  margin: 0;
+  width: fit-content; padding: 0;
+  box-shadow: 0 var(--ui-fs-small)/2 var(--ui-fs-small) rgba(0, 0, 0, 0.35);
+}
+.pdf-pages canvas { display: block; }
+
+.pdf-pages .pdf-text {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-align: initial;
+  forced-color-adjust: none;
+  user-select: text; -webkit-user-select: text;
+}
+.pdf-pages .pdf-text span {
+  position: absolute;
+  white-space: pre;
+  color: transparent;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.pdf-pages .pdf-text br { position: absolute; }
