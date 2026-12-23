@@ -3,18 +3,19 @@
   position: relative;
   display: flex; flex-direction: column;
   height: 100%; min-height: 0; outline: none;
-  overflow: hidden;
+  overflow: clip;
   --peek: 0rem;
   --title-inset: var(--ui-fs-small);
 }
 @media (min-width: 40rem) { .pano { --peek: var(--ui-fs-title); } }
 
-/* header: overlays the content and scrolls off with the page */
+/* ---------- header: overlays the content and scrolls off with the page ---------- */
+
 .pano-header {
   position: absolute; left: 0; right: 0; top: 0; z-index: 40;
   padding: 0 0 var(--ui-fs-small) 0;
   background: var(--ui-base);
-  overflow: hidden;
+  overflow: clip;
   will-change: transform;
 }
 /* only the pane switch animates the header position, live scrolling tracks 1:1 */
@@ -80,12 +81,13 @@
   pointer-events: none;
 }
 
-/* viewport: fills the pano, content clipped only by the screen */
+/* ---------- viewport: fills the pano, content clipped only by the screen ---------- */
+
 .pano-viewport {
   flex: 1; min-height: 0;
   user-select: none; -webkit-user-select: none;
   touch-action: pan-y;
-  overflow: hidden;
+  overflow: clip;
 }
 .pano-viewport img { -webkit-user-drag: none; }
 .pano-track { display: flex; height: 100%; will-change: transform; }
@@ -96,31 +98,35 @@
   /* only a small side gutter remains; top/bottom run to the screen edges */
   padding: 0 var(--ui-fs-medium) 0 var(--ui-fs-small);
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
-/* the main content column is the fixed-height scrollport every page shares */
+/* the main content column is the fixed-height scrollport every page shares
+   its content fits the column so narrow screens swipe instead of dragging text */
 .seg-main {
   flex: 1;
   min-width: 0;
   position: relative;
-  padding: 0 0 0 0;
+  padding: 0 var(--ui-fs-medium) 0 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
 }
 .seg-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  /* vertical scrolling only; horizontal gestures bubble to the panorama */
   touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 /* the header-height spacer keeps content clear of the overlaying header at rest */
 .seg-pad { flex-shrink: 0; }
 .seg-scroll > * { max-width: 100%; }
 
-/* the viewer seats over the visible main content area, below the title area still on screen */
+/* the viewer seats over the visible main content area, below whatever part of the
+   title area is still on screen; as the header scrolls away the seat grows upward */
 .seg-overlay {
   position: absolute;
   inset: 0;
@@ -129,6 +135,7 @@
   pointer-events: none;
 }
 .seg-overlay > * { pointer-events: auto; }
+/* the trailing spacer that clears the raised appbar */
 .seg-footpad { flex-shrink: 0; }
 
 /* the sidebar is one column everywhere */
@@ -139,22 +146,24 @@
   overflow-y: auto;
   overflow-x: hidden;
   touch-action: pan-y;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 .side-only .sidepane { flex: 1; width: 100%; }
 @media (max-width: 40rem) {
-  .seg-main { padding: 0 var(--ui-fs-small) 0 calc(var(--ui-fs-small)/2); }
+  .seg-main { padding: 0 var(--ui-fs-small); }
   .sidepane { flex-basis: 100%; min-width: 100%; }
 }
 
-/* shared viewer seating */
-.viewer-seat { position: absolute; inset: 0; z-index: 30; display: flex; overflow: hidden; }
+/* ---------- shared viewer seating ---------- */
+
+.viewer-seat { position: absolute; inset: 0; z-index: 30; display: flex; overflow: clip; }
 
 .viewer-full {
   position: fixed; inset: 0; z-index: 1300;
-  display: flex; overflow: hidden;
+  display: flex; overflow: clip;
   background: var(--ui-base);
 }
 
@@ -163,13 +172,15 @@
   .viewer-full.pdf .stage { overflow-x: auto; }
 }
 
+/* more themeing */
+
 .pano-appbar {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 46;
   background: var(--ui-reserved);
   padding: var(--ui-fs-small) var(--ui-fs-large);
   transform: translateY(calc(100% + var(--bottom-h, 0px)));
   pointer-events: none;
-  transition: transform var(--ui-anim-timing-low) var(--ui-ease-expand);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .pano-appbar.raised {
   transform: translateY(calc(-1 * var(--bottom-h, 0px)));
@@ -179,38 +190,26 @@
 
 .pano-topfoot { position: relative; width: 100%; }
 
-/* the bottom appbar is one slab: it enters and leaves as one element,
-   and the grid row above its content expands to hold return to top */
+/* the bottom appbar is one slab: the bar's own content plus, when raised,
+   a row above it that the same slab grows to hold */
 .pano-bottom {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 45;
   background: var(--ui-reserved);
-  animation: pano-bar-rise var(--ui-dur-slide) var(--ui-ease-swipe) both;
-}
-.pano-bottom.leaving { animation-name: pano-bar-fall; }
-@keyframes pano-bar-rise {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-@keyframes pano-bar-fall {
-  from { transform: translateY(0); }
-  to   { transform: translateY(100%); }
+  overflow: clip;
+  transition: grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .pano-bottom-slot { position: relative; z-index: 1; }
 
 .pano-bar-expand {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--ui-anim-timing-low) var(--ui-ease-expand);
+  transition: grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .pano-bar-expand.raised { grid-template-rows: 1fr; }
-.pano-bar-expand-inner { overflow: hidden; min-height: 0; }
+.pano-bar-expand-inner { overflow: clip; min-height: 0; }
 .pano-bar-expand-row {
   display: flex; align-items: center; justify-content: center;
   gap: var(--ui-fs-small);
   padding: var(--ui-fs-small) var(--ui-fs-large) 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pano-bottom, .pano-bottom.leaving { animation: none; }
-  .pano-bar-expand { transition: none; }
+  background: var(--ui-reserved);
 }
