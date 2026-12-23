@@ -2,18 +2,16 @@
   // the universal viewer: text, image, video, audio, pdf and static faces
   // header and app bar raise together and freeze while the volume popover lives
   // narrower screens are always fullscreen so the fullscreen verb hides there
+  // the heavy stages (milkdown, wavesurfer, pdfjs, prism) lazy load on first use
+  // so the home page never parses the viewer stack at boot
   import { attachPortal } from '#lib/Layouts/portal.js';
   import { modal } from '#lib/Dialogs/modalState.svelte.js';
   import Button from '#lib/Inputs/Button.svelte';
   import Slider from '#lib/Inputs/Slider.svelte';
   import Dialogs from '#lib/Dialogs/Dialogs.svelte';
-  import Text from './Stages/Text.svelte';
-  import Audio from './Stages/Audio.svelte';
-  import Docs from './Stages/Docs.svelte';
   import { raisebar } from './raisebar.svelte.js';
   import { viewerBar } from './viewerOptions.svelte.js';
   import { requestDownload } from './downloadGuard.svelte.js';
-  import { marked } from 'marked';
   import { untrack } from 'svelte';
   import './FileViewer.css';
 
@@ -46,6 +44,31 @@
     K === 'text' && ['md', 'qmd'].includes((name.split('.').pop() ?? '').toLowerCase())
   );
 
+  // ---- lazy stages ----
+  let TextComp = $state(null);
+  let AudioComp = $state(null);
+  let DocsComp = $state(null);
+
+  const loadText = () => import('./Stages/Text.svelte').then((m) => (TextComp = m.default));
+  const loadAudio = () => import('./Stages/Audio.svelte').then((m) => (AudioComp = m.default));
+  const loadDocs = () => import('./Stages/Docs.svelte').then((m) => (DocsComp = m.default));
+
+  $effect(() => {
+    if (K === 'text' && !TextComp) loadText();
+    else if (K === 'audio' && !AudioComp) loadAudio();
+    else if (K === 'pdf' && !DocsComp) loadDocs();
+  });
+
+  // warm the remaining stages once the page is idle so the first open is instant
+  // without ever blocking boot
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => {
+      if (!TextComp) loadText();
+      if (!AudioComp) loadAudio();
+      if (!DocsComp) loadDocs();
+    }, { timeout: 5000 });
+  }
+
   let full = $state(false);
 
   // the mobile shell already seats the viewer fullscreen so no desktop fullscreen verb
@@ -75,7 +98,7 @@
 
   // markdown prints rendered, raw text prints as is
   // cross origin pdfs refuse print from a remote iframe so stage a blob copy
-  function printFile() {
+  async function printFile() {
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0;';
     if (K === 'pdf' && url) {
@@ -91,6 +114,7 @@
     }
     if (K !== 'text') return;
     if (isMdFile) {
+      const { marked } = await import('marked');
       f.srcdoc = `<!doctype html><html><head><title>${name}</title><style>
         body { font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 300;
                margin: 2rem; max-width: 8.5in; line-height: 1.6; color: #111; }
@@ -285,7 +309,7 @@
 
 {#snippet stage()}
   {#if K === 'text'}
-    <Text bind:value={text} {name} />
+    {#if TextComp}<TextComp bind:value={text} {name} />{/if}
   {:else if K === 'image'}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div class="stage stage-img" role="application"
@@ -306,7 +330,7 @@
   {:else if K === 'audio'}
     <!-- full height audio stage, the waveform scales to it -->
     <div class="stage stage-audio">
-      <Audio {url} mediaEl={el} />
+      {#if AudioComp}<AudioComp {url} mediaEl={el} />{/if}
       <video class="media-ghost" src={url} bind:this={el}
         onplay={() => (playing = true)} onpause={() => (playing = false)}
         ontimeupdate={() => (cur = el?.currentTime || 0)}
@@ -315,7 +339,7 @@
       </video>
     </div>
   {:else if K === 'pdf'}
-    <Docs {url} />
+    {#if DocsComp}<DocsComp {url} />{/if}
   {:else}
     <div class="stage stage-static">
       {#if staticBg}

@@ -5,9 +5,12 @@
   // pan via scroll, swipe, arrows or the scrub bar; dialogs freeze it
   // each segment is a fixed main column with a scrollport and an overlay shelf
   // so viewers seat the visible main content area, never the whole document
+  // only the current pane (plus the one being dragged toward) is mounted, so
+  // off-screen grids, images and docs cost nothing until they are needed
   // per-pane scroll offsets persist and the header animates between panes
   // a swipe follows the finger 1:1 and commits on a short pull or a flick,
   // so little travel is needed without ever speeding up the animation
+  // scroll and pointer updates are rAF-coalesced to keep touch scrolling smooth
   // an optional bottom appbar is one slab: it rises and falls as one element and
   // grows a row above itself to hold the return-to-top button
   import { modal } from '#lib/Dialogs/modalState.svelte.js';
@@ -96,7 +99,7 @@
         if (it.side) out[out.length - 1].sideName = sideName;
       }
     }
-    return out;
+    return out.map((s) => ({ ...s, key: s.key ?? s.title }));
   });
 
   const fpos = $derived(segW > 0
@@ -106,6 +109,9 @@
   const frac = $derived(fpos - floorI);
   const activeI = $derived(Math.round(fpos));
   const activeItem = $derived(segments[activeI] ?? null);
+
+  // mount the resting pane, and the neighbor being dragged toward once motion starts
+  const mounted = (i) => i === activeI || (frac > 0 && (i === floorI || i === floorI + 1));
 
   const actOf = (i) => Math.max(0, 1 - Math.abs(fpos - i));
 
@@ -296,6 +302,7 @@
     return key ? scrollEls.get(key) ?? null : null;
   };
 
+  // geometry reads happen only when layout changes, never per scroll event
   function refreshPaneState() {
     const el = paneEl(activeI);
     if (!el) { canScroll = false; atTop = true; return; }
@@ -306,10 +313,9 @@
   function recordScroll(i, top) {
     const key = segments[i]?.key;
     if (key) scrolls.set(key, top);
-    if (i === activeI) {
-      activeScroll = top;
-      refreshPaneState();
-    }
+    if (i !== activeI) return;
+    activeScroll = top;
+    atTop = top <= 1;
   }
 
   // attachment factory: {@attach scrollPort(s.key)} yields node => cleanup
@@ -429,6 +435,8 @@
   const FLICK_VEL = 0.3;      // px per ms
   const COMMIT_FRAC = 0.12;   // of the segment width
   let press = null;
+  let pendX = null;
+  let rafMove = 0;
 
   const clampPan = (v) => {
     const mx = (segments.length - 1) * segW;
@@ -460,12 +468,19 @@
     press.vel = 0.7 * press.vel + 0.3 * ((press.lx - e.clientX) / dt);
     press.lx = e.clientX;
     press.lt = now;
-    x = clampPan(press.base + dx);
+    pendX = clampPan(press.base + dx);
+    // one state write per frame regardless of how many pointer events arrive
+    if (!rafMove) rafMove = requestAnimationFrame(() => {
+      rafMove = 0;
+      if (pendX !== null) { x = pendX; pendX = null; }
+    });
   }
   function pup(e) {
     if (!press || e.pointerId !== press.id) return;
     const p = press;
     press = null;
+    if (rafMove) { cancelAnimationFrame(rafMove); rafMove = 0; }
+    if (pendX !== null) { x = pendX; pendX = null; }
     if (!p.moved) return;
 
     const startI = Math.round(p.base / (segW || 1));
@@ -601,7 +616,7 @@
     <div
       class="pano-track"
       bind:this={trackEl}
-      style:transform={`translateX(${-x}px)`}
+      style:transform={`translate3d(${-x}px, 0, 0)`}
       onpointerdown={pdown}
       onpointermove={pmove}
       onpointerup={pup}
@@ -617,7 +632,7 @@
                 onscroll={(e) => recordScroll(i, e.currentTarget.scrollTop)}
               >
                 <div class="seg-pad" style:height={`${hdrH}px`} aria-hidden="true"></div>
-                {#if s.content}{@render s.content()}{/if}
+                {#if s.content && mounted(i)}{@render s.content()}{/if}
                 <!-- lets the reader scroll the last content clear of the bottom layers -->
                 <div
                   class="seg-footpad"
@@ -625,13 +640,13 @@
                   aria-hidden="true"
                 ></div>
               </div>
-              {#if s.overlay}
+              {#if s.overlay && mounted(i)}
                 <div class="seg-overlay">{@render s.overlay()}</div>
               {/if}
             </div>
           {/if}
-          {#if s.side && !s.sideOnly}<aside class="sidepane">{@render s.side()}</aside>{/if}
-          {#if s.sideOnly}<aside class="sidepane">{@render s.side()}</aside>{/if}
+          {#if s.side && !s.sideOnly && mounted(i)}<aside class="sidepane">{@render s.side()}</aside>{/if}
+          {#if s.sideOnly && mounted(i)}<aside class="sidepane">{@render s.side()}</aside>{/if}
         </div>
       {/each}
     </div>

@@ -2,7 +2,8 @@
   // the tile
   // folders wear the blare bg plus glyph pool files wear thumb art waveform or glyph faces
   // a manual thumb prop always wins for video/image faces and skips extraction
-  // otherwise audio pulls embedded cover art and video pulls cover art -> frame -> sibling poster
+  // otherwise the sibling poster is tried first (cheap and cached), then
+  // video pulls cover art -> frame capture; audio pulls embedded cover art
   // a file tile without a url falls back to /assets/<title> so media tiles need no wiring
   // signage shows a message over reserved ground with optional custom bg and icon
   // nothing fires on pointer down the tap or swipe verdict lands at release
@@ -49,7 +50,7 @@
   const manualFace = $derived(!!(thumb || art || preview));
 
   // pull embedded art for audio and video when no manual art was given
-  // video: embedded cover -> captured frame -> sibling poster image
+  // video order: build-time sibling poster -> embedded cover -> captured frame
   $effect(() => {
     const u = srcUrl;
     if (!isFile || !u || manualFace) { autoArt = ''; artChecked = true; return; }
@@ -66,9 +67,9 @@
       });
     } else {
       (async () => {
-        let src = await videoArt(u);
+        let src = await videoPoster(u);
+        if (!src) src = await videoArt(u);
         if (!src) src = await videoThumb(u);
-        if (!src) src = await videoPoster(u);
         if (dead) return;
         autoArt = src || '';
         artChecked = true;

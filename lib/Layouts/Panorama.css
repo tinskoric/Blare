@@ -90,7 +90,9 @@
   overflow: clip;
 }
 .pano-viewport img { -webkit-user-drag: none; }
-.pano-track { display: flex; height: 100%; will-change: transform; }
+/* the track is translated every drag frame; leaving it unlayered lets the browser
+   rasterize only what is on screen instead of one giant multi-pane texture */
+.pano-track { display: flex; height: 100%; }
 .pano-segment {
   display: flex;
   flex: 0 0 calc(100% - var(--peek));
@@ -99,6 +101,8 @@
   padding: 0 var(--ui-fs-medium) 0 var(--ui-fs-small);
   min-height: 0;
   overflow: clip;
+  /* off-screen panes skip style, layout and paint entirely */
+  content-visibility: auto;
 }
 
 /* the main content column is the fixed-height scrollport every page shares
@@ -107,7 +111,7 @@
   flex: 1;
   min-width: 0;
   position: relative;
-  padding: 0;
+  padding: 0 var(--ui-fs-medium) 0 0;
   display: flex;
   flex-direction: column;
   overflow: clip;
@@ -120,6 +124,7 @@
   /* vertical scrolling only; horizontal gestures bubble to the panorama */
   touch-action: pan-y;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 /* the header-height spacer keeps content clear of the overlaying header at rest */
 .seg-pad { flex-shrink: 0; }
@@ -153,7 +158,7 @@
 }
 .side-only .sidepane { flex: 1; width: 100%; }
 @media (max-width: 40rem) {
-  .seg-main { padding: 0 var(--ui-fs-small) 0 calc(var(--ui-fs-small)/2); }
+  .seg-main { padding: 0 var(--ui-fs-small); }
   .sidepane { flex-basis: 100%; min-width: 100%; }
 }
 
